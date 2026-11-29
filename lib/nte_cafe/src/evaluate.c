@@ -56,11 +56,12 @@ double evaluate_income_fast(const MenuStats *menu,
     multiplier_bonus += base_traffic * 0.01;
   traffic = base_traffic + multiplier_bonus;
 
-  double adjusted_price_sum = menu->base_price_sum - menu->trend_bonus_sum +
-                              ((double)menu->dish_count * price_buff);
-  double income = (adjusted_price_sum * price_multiplier +
-                   menu->trend_bonus_sum) *
-                  (traffic / 100.0);
+  /* base_price_sum already contains the trend bonus. The game applies the
+   * character price multiplier to base price + flat buff + trend bonus. */
+  double adjusted_price_sum =
+      menu->base_price_sum + ((double)menu->dish_count * price_buff);
+  double income =
+      adjusted_price_sum * price_multiplier * (traffic / 100.0);
   return income * (1.0 + popularity_total_bonus(settings));
 }
 
@@ -153,16 +154,16 @@ static double apply_price_multipliers(const CandidateCharacter *characters,
 static double calculate_income(const MenuStats *menu, double traffic,
                                double price_buff, double price_multiplier) {
   /*
-   * The game adds the trend bonus AFTER character price multipliers:
-   *   sum(((basePrice + priceBuff) * priceMultiplier + trendBonus)
-   *       * traffic / 100)
-   * base_price_sum still contains the bonuses, so remove them first.
+   * Ingame order: (basePrice + priceBuff + trendBonus) * priceMultiplier
+   *               * traffic / 100.
+   * base_price_sum already includes the trend bonuses, so multiplying it
+   * together with the flat price buff gives exactly that. trend_bonus_sum
+   * remains available for display/statistics only.
    */
-  double adjusted_price_sum = menu->base_price_sum - menu->trend_bonus_sum +
-                              ((double)menu->dish_count * price_buff);
+  double adjusted_price_sum =
+      menu->base_price_sum + ((double)menu->dish_count * price_buff);
 
-  return (adjusted_price_sum * price_multiplier + menu->trend_bonus_sum) *
-         (traffic / 100.0);
+  return adjusted_price_sum * price_multiplier * (traffic / 100.0);
 }
 
 OptimizationResult evaluate_candidate(const CandidateDish *dishes,

@@ -172,8 +172,10 @@
     }));
     if (state.decor) multBonus += base * 0.01;
     traffic = base + multBonus;
-    const adjusted = menu.basePriceSum - menu.trendBonusSum + menu.dishCount * priceBuff;
-    return (adjusted * priceMult + menu.trendBonusSum) * (traffic / 100) * (1 + popularityBonus());
+    /* basePriceSum already contains the trend bonus; the game multiplies
+     * base price + flat buff + trend bonus together. */
+    const adjusted = menu.basePriceSum + menu.dishCount * priceBuff;
+    return adjusted * priceMult * (traffic / 100) * (1 + popularityBonus());
   }
   function nck(n, k) {
     if (k > n) return 0n;
@@ -266,7 +268,7 @@
     const pop = popularityBonus();
     return {
       ok: true,
-      income: ((bestMenu.basePriceSum - bestMenu.trendBonusSum + bestMenu.dishCount * priceBuff) * priceMult + bestMenu.trendBonusSum) * (traffic / 100) * (1 + pop),
+      income: (bestMenu.basePriceSum + bestMenu.dishCount * priceBuff) * priceMult * (traffic / 100) * (1 + pop),
       traffic,
       priceBuff,
       priceMultiplier: priceMult,
@@ -275,8 +277,8 @@
       popularityBonus: pop,
       dishes: pickedDishes.map((d) => {
         const inTrend = dishMatchesTrend(d.dish, state.trend);
-        const tb = inTrend ? trendBonus(trendType(state.trend)) : 0;
-        const fph = ((d.basePrice - tb + priceBuff) * priceMult + tb) * (traffic / 100) * (1 + pop);
+        /* Same popularity-free basis as the displayed total income. */
+        const fph = (d.basePrice + priceBuff) * priceMult * (traffic / 100);
         return { name: d.dish.name, level: state.dish[d.index].level, fonsPerHour: fph, inTrend };
       }),
       characters: pickedChars.map((c) => ({ name: c.character.name }))

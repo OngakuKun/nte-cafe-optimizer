@@ -53,7 +53,11 @@ void print_optimization_result(CafeContext *cafeContext,
   printf("====================================================================="
          "===========\n");
 
-  printf("Best income: %.2f\n", result->income);
+  /* The WebUI shows the popularity-free income and lists the bonus
+   * separately; use the same basis here so numbers stay comparable. */
+  printf("Best income: %.2f\n", result->income / (1.0 + result->popularity_bonus));
+  if (result->popularity_bonus > 0.0)
+    printf("Best income incl. popularity: %.2f\n", result->income);
   printf("Traffic: %.2f\n", result->traffic);
   printf("Price buff: %.2f\n", result->price_buff);
   printf("Price multiplier: %.3f\n", result->price_multiplier);

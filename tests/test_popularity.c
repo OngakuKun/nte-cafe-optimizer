@@ -71,6 +71,19 @@ int main(void) {
   assert_close(r.popularity_bonus, 0.005, 1e-12);
   assert_close(r.income, 2400.0 * 1.005, 1e-9);
 
+  /* Regression: the dish cards show the popularity-free FPH, the same basis
+   * the UI uses for the displayed total income. */
+  static const Skill price_mult = {1, 0.10, 1, SKILL_PRICE_MULTIPLY, TAG_NONE};
+  CandidateCharacter priced_team[1] = {{NULL, 1, {price_mult}, 1}};
+  OptimizationResult priced =
+      evaluate_candidate(dishes, 1, menu, priced_team, 1, &income_settings);
+
+  double displayed_income = priced.income / (1.0 + priced.popularity_bonus);
+  double dish_fph = (dishes[0].base_price + priced.price_buff) *
+                    priced.price_multiplier * (priced.traffic / 100.0);
+  assert_close(displayed_income, 2640.0, 1e-9);
+  assert_close(dish_fph, displayed_income, 1e-9);
+
   printf("Popularity tests passed.\n");
   return 0;
 }
