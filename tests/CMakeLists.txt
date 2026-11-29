@@ -70,6 +70,18 @@ target_link_libraries(test_optimizer_current
 add_test(NAME optimizer_current COMMAND test_optimizer_current)
 
 
+add_executable(test_verified_ingame
+    test_verified_ingame.c
+)
+
+target_link_libraries(test_verified_ingame
+    PRIVATE
+        nte_cafe
+)
+
+add_test(NAME verified_ingame COMMAND test_verified_ingame)
+
+
 add_executable(test_popularity
     test_popularity.c
 )
