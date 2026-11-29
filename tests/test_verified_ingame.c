@@ -27,7 +27,7 @@ static bool str_eq(const char *a, const char *b) {
   return a && b && strcmp(a, b) == 0;
 }
 
-static void test_verified_desserts(void) {
+static bool test_verified_desserts(void) {
   static const char *VERIFIED_CHARS[] = {
       "Sakiri", "Skia", "Haniel", "Edgar", "Aurelia",
       "Lacrimosa", "Shinku", "Iroi", "Linko", "Akane Rin",
@@ -88,7 +88,10 @@ static void test_verified_desserts(void) {
   };
 
   OptimizationResult result;
-  assert(optimize_cafe(&ctx, &result));
+  if (!optimize_cafe(&ctx, &result)) {
+    fputs("optimize_cafe failed for verified ingame case\n", stderr);
+    return false;
+  }
 
   /* Engine value 2791.395 is displayed as 2791 ingame. */
   assert_close(result.traffic, 2791.395, 1e-9);
@@ -125,13 +128,15 @@ static void test_verified_desserts(void) {
     assert(result.characters[i] != NULL);
     assert(str_eq(result.characters[i]->name, VERIFIED_CHARS[i]));
   }
+  return true;
 }
 
 int main(void) {
   if (!gamedata_init_embedded())
     return 1;
 
-  test_verified_desserts();
+  if (!test_verified_desserts())
+    return 1;
 
   puts("Verified ingame tests passed.");
   return 0;

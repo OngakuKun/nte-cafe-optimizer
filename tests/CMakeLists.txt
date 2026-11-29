@@ -104,3 +104,13 @@ target_link_libraries(benchmark_optimizer
 )
 
 add_test(NAME benchmark COMMAND benchmark_optimizer)
+
+
+# Fixtures verify their expectations with assert(); keep asserts active even in
+# Release builds so the regression cases actually check the optimiser.
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  get_property(_test_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+  foreach(target IN LISTS _test_targets)
+    target_compile_options(${target} PRIVATE -UNDEBUG)
+  endforeach()
+endif()
