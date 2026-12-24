@@ -6,8 +6,8 @@
   "{\n" \
   "  \"format\": \"nte-cafe-gamedata\",\n" \
   "  \"schemaVersion\": 1,\n" \
-  "  \"gameVersion\": \"1.5\",\n" \
-  "  \"contentHash\": \"d52d89738ff56a268b27668187586fc5188fd90effdb709175e7ccc1269d222b\",\n" \
+  "  \"gameVersion\": \"1.6\",\n" \
+  "  \"contentHash\": \"3860a37cb06dbb5f1a4a90af342620baa73b2fa1f110902900be5fa26a618068\",\n" \
   "  \"ingredients\": [\n" \
   "    {\n" \
   "      \"id\": \"coffee_beans\",\n" \
@@ -764,6 +764,34 @@
   "      \"id\": \"akane_rin\",\n" \
   "      \"name\": \"Akane Rin\",\n" \
   "      \"canonicalName\": \"Akane Rin\",\n" \
+  "      \"skills\": [\n" \
+  "        {\n" \
+  "          \"level\": 1,\n" \
+  "          \"value\": 18.0,\n" \
+  "          \"requirement\": 0,\n" \
+  "          \"type\": \"traffic_flat\",\n" \
+  "          \"tag\": \"none\"\n" \
+  "        },\n" \
+  "        {\n" \
+  "          \"level\": 3,\n" \
+  "          \"value\": 18.0,\n" \
+  "          \"requirement\": 0,\n" \
+  "          \"type\": \"traffic_flat\",\n" \
+  "          \"tag\": \"none\"\n" \
+  "        },\n" \
+  "        {\n" \
+  "          \"level\": 5,\n" \
+  "          \"value\": 27.0,\n" \
+  "          \"requirement\": 0,\n" \
+  "          \"type\": \"traffic_flat\",\n" \
+  "          \"tag\": \"none\"\n" \
+  "        }\n" \
+  "      ]\n" \
+  "    },\n" \
+  "    {\n" \
+  "      \"id\": \"nitsa\",\n" \
+  "      \"name\": \"Nitsa\",\n" \
+  "      \"canonicalName\": \"Nitsa\",\n" \
   "      \"skills\": [\n" \
   "        {\n" \
   "          \"level\": 1,\n" \
