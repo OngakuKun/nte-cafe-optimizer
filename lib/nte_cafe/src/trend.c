@@ -189,6 +189,19 @@ double dish_trend_bonus(const Dish *dish, const CafeSettings *settings) {
   return settings->trend_bonus;
 }
 
+/*
+ * Ingame the trend bonus is part of the dish price that the character
+ * price multiplier scales -- with one exception: Coffee Beans adds its
+ * flat bonus after the multiplier. Verified against ingame incomes
+ * (Fuu's verified cases; same special case as Kuro-121#4).
+ */
+bool trend_bonus_after_price_multiplier(const CafeSettings *settings) {
+  if (!settings || !settings->trend_name || !*settings->trend_name)
+    return false;
+
+  return equals_ci(settings->trend_name, "Coffee Beans");
+}
+
 double dish_base_price(const Dish *dish, int level,
                        const CafeSettings *settings) {
   if (!dish)
@@ -196,8 +209,9 @@ double dish_base_price(const Dish *dish, int level,
 
   double price = (level == 2) ? dish->price_l2 : dish->price_l1;
 
-  /* Kept in the displayed base price for ranking; evaluation removes it
-   * again before applying character price multipliers (see evaluate.c). */
+  /* The trend bonus stays part of the base price; evaluation multiplies
+   * it together with the price -- except for Coffee Beans, whose bonus
+   * is taken out again and added after the multiplier (see evaluate.c). */
   price += dish_trend_bonus(dish, settings);
 
   return price;

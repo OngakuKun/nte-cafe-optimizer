@@ -1,6 +1,7 @@
 #include "evaluate.h"
 #include "popularity.h"
 #include "skills.h"
+#include "trend.h"
 #include "types.h"
 
 #include <stdio.h>
@@ -57,11 +58,15 @@ double evaluate_income_fast(const MenuStats *menu,
   traffic = base_traffic + multiplier_bonus;
 
   /* base_price_sum already contains the trend bonus. The game applies the
-   * character price multiplier to base price + flat buff + trend bonus. */
-  double adjusted_price_sum =
-      menu->base_price_sum + ((double)menu->dish_count * price_buff);
-  double income =
-      adjusted_price_sum * price_multiplier * (traffic / 100.0);
+   * character price multiplier to base price + flat buff + trend bonus --
+   * except for Coffee Beans, whose bonus is added after the multiplier
+   * (see trend_bonus_after_price_multiplier). */
+  double post_trend_bonus =
+      trend_bonus_after_price_multiplier(settings) ? menu->trend_bonus_sum : 0.0;
+  double adjusted_price_sum = menu->base_price_sum - post_trend_bonus +
+                              ((double)menu->dish_count * price_buff);
+  double income = (adjusted_price_sum * price_multiplier + post_trend_bonus) *
+                  (traffic / 100.0);
   return income * (1.0 + popularity_total_bonus(settings));
 }
 
@@ -152,18 +157,21 @@ static double apply_price_multipliers(const CandidateCharacter *characters,
 }
 
 static double calculate_income(const MenuStats *menu, double traffic,
-                               double price_buff, double price_multiplier) {
+                               double price_buff, double price_multiplier,
+                               double post_trend_bonus) {
   /*
    * Ingame order: (basePrice + priceBuff + trendBonus) * priceMultiplier
    *               * traffic / 100.
    * base_price_sum already includes the trend bonuses, so multiplying it
-   * together with the flat price buff gives exactly that. trend_bonus_sum
-   * remains available for display/statistics only.
+   * together with the flat price buff gives exactly that -- except for
+   * Coffee Beans, whose trend bonus is added after the multiplier; the
+   * caller passes that part separately as post_trend_bonus.
    */
-  double adjusted_price_sum =
-      menu->base_price_sum + ((double)menu->dish_count * price_buff);
+  double adjusted_price_sum = menu->base_price_sum - post_trend_bonus +
+                              ((double)menu->dish_count * price_buff);
 
-  return adjusted_price_sum * price_multiplier * (traffic / 100.0);
+  return (adjusted_price_sum * price_multiplier + post_trend_bonus) *
+         (traffic / 100.0);
 }
 
 OptimizationResult evaluate_candidate(const CandidateDish *dishes,
@@ -202,8 +210,10 @@ OptimizationResult evaluate_candidate(const CandidateDish *dishes,
   result.price_buff = price_buff;
   result.price_multiplier = price_multiplier;
   result.popularity_bonus = popularity_total_bonus(settings);
+  double post_trend_bonus =
+      trend_bonus_after_price_multiplier(settings) ? menu.trend_bonus_sum : 0.0;
   result.income = calculate_income(&menu, traffic, price_buff,
-                                   price_multiplier) *
+                                   price_multiplier, post_trend_bonus) *
                   (1.0 + result.popularity_bonus);
 
   return result;

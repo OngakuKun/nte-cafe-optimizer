@@ -114,6 +114,11 @@
   function dishBasePrice(dish, level) {
     return (level === 2 ? dish.priceL2 : dish.priceL1) + dishTrendBonus(dish);
   }
+  /* Ingame every trend bonus is scaled by the price multiplier except
+   * Coffee Beans, which is added after it (see lib trend.c). */
+  const POST_MULTIPLIER_TRENDS = new Set(['Coffee Beans']);
+  const postMultiplierTrendBonus = (menu) =>
+    POST_MULTIPLIER_TRENDS.has(state.trend) ? menu.trendBonusSum : 0;
   function popularityBonus() {
     let total = 0;
     for (let c = 0; c < Math.min(state.cafes, MAX_CAFES); c++) {
@@ -200,9 +205,11 @@
     if (state.decor) multBonus += base * 0.01;
     traffic = base + multBonus;
     /* basePriceSum already contains the trend bonus; the game multiplies
-     * base price + flat buff + trend bonus together. */
-    const adjusted = menu.basePriceSum + menu.dishCount * priceBuff;
-    return adjusted * priceMult * (traffic / 100) * (1 + popularityBonus());
+     * base price + flat buff + trend bonus together -- except Coffee
+     * Beans, whose bonus is added after the multiplier. */
+    const postTrend = postMultiplierTrendBonus(menu);
+    const adjusted = menu.basePriceSum - postTrend + menu.dishCount * priceBuff;
+    return (adjusted * priceMult + postTrend) * (traffic / 100) * (1 + popularityBonus());
   }
   function nck(n, k) {
     if (k > n) return 0n;
@@ -293,9 +300,10 @@
     if (state.decor) multBonus += base * 0.01;
     traffic = base + multBonus;
     const pop = popularityBonus();
+    const postTrend = postMultiplierTrendBonus(bestMenu);
     return {
       ok: true,
-      income: (bestMenu.basePriceSum + bestMenu.dishCount * priceBuff) * priceMult * (traffic / 100) * (1 + pop),
+      income: ((bestMenu.basePriceSum - postTrend + bestMenu.dishCount * priceBuff) * priceMult + postTrend) * (traffic / 100) * (1 + pop),
       traffic,
       priceBuff,
       priceMultiplier: priceMult,
@@ -305,7 +313,8 @@
       dishes: pickedDishes.map((d) => {
         const inTrend = dishMatchesTrend(d.dish, state.trend);
         /* Same popularity-free basis as the displayed total income. */
-        const fph = (d.basePrice + priceBuff) * priceMult * (traffic / 100);
+        const tb = inTrend && POST_MULTIPLIER_TRENDS.has(state.trend) ? d.trendBonus : 0;
+        const fph = ((d.basePrice - tb + priceBuff) * priceMult + tb) * (traffic / 100);
         return { name: d.dish.name, level: state.dish[d.index].level, fonsPerHour: fph, inTrend };
       }),
       characters: pickedChars.map((c) => ({ name: c.character.name }))

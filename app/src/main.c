@@ -549,8 +549,16 @@ static void run_optimization(webui_event_t *e) {
     }
     bool in_trend = dish_matches_trend(res.dishes[i], &cs->cafe_settings);
     /* Same basis as the displayed total income: popularity is shown
-     * separately, so it must not be baked into the per-dish FPH. */
-    double fph = (base_price + res.price_buff) * res.price_multiplier *
+     * separately, so it must not be baked into the per-dish FPH. Coffee
+     * Beans is the exception ingame: its trend bonus (already part of
+     * base_price) is added after the price multiplier, not scaled by it. */
+    double post_trend =
+        (in_trend && trend_bonus_after_price_multiplier(&cs->cafe_settings))
+            ? dish_trend_bonus(res.dishes[i], &cs->cafe_settings)
+            : 0.0;
+    double fph = ((base_price - post_trend + res.price_buff) *
+                      res.price_multiplier +
+                  post_trend) *
                  (res.traffic / 100.0);
     off += snprintf(buf+off, cap-off, "%s{\"name\":\"%s\",\"level\":%d,\"fonsPerHour\":%.2f,\"inTrend\":%s}", i?",":"", n, level, fph, in_trend ? "true" : "false");
   }
