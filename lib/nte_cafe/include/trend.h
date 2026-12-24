@@ -5,6 +5,9 @@
 
 bool dish_matches_trend(const Dish *dish, const CafeSettings *settings);
 double dish_trend_bonus(const Dish *dish, const CafeSettings *settings);
+/* True for trends whose bonus the game adds after the price multiplier
+ * (currently only Coffee Beans); all other trend bonuses are multiplied. */
+bool trend_bonus_after_price_multiplier(const CafeSettings *settings);
 double dish_base_price(const Dish *dish, int level, const CafeSettings *settings);
 
 float get_trend_bonus(TrendType type);
