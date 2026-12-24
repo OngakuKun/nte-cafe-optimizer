@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="title.optimizer">NTE Cafe - Optimizer</title>
-  <script src="webui.js?v=3af7f8b"></script>
-  <link rel="stylesheet" href="shared.css?v=3af7f8b">
+  <script src="webui.js?v=187826e"></script>
+  <link rel="stylesheet" href="shared.css?v=187826e">
   <style>
     .overview { display:flex; justify-content:space-between; gap:10px 18px; flex-wrap:wrap; padding:10px 14px; margin-top: 0; background: var(--panel); border:1px solid var(--border); border-radius:12px; font-size:13px; color: var(--muted); line-height: 1.5; }
     .overview strong { color: var(--text); font-weight: 700; }
@@ -194,7 +194,7 @@
 
   </main>
 
-  <script src="theme.js?v=3af7f8b"></script>
+  <script src="theme.js?v=187826e"></script>
   <script>
     const T = (k, v) => NteTheme.t(k, v);
     const DN = n => NteTheme.displayName(n);
@@ -236,7 +236,8 @@
       'Shinku':   'https://static.wikia.nocookie.net/neverness-to-everness/images/a/a8/Shinku_Portrait.png/revision/latest/scale-to-width-down/422?cb=20260708083848',
       'Iroi':     'https://static.wikia.nocookie.net/neverness-to-everness/images/8/85/Iroi_Portrait.png/revision/latest/scale-to-width-down/422?cb=20260723021205',
       'Linko':    'https://static.wikia.nocookie.net/neverness-to-everness/images/e/ef/Linko_Portrait.png/revision/latest/scale-to-width-down/342?cb=20260817144327',
-      'Akane Rin':'https://static.wikia.nocookie.net/neverness-to-everness/images/4/4f/Akane_Rin_Portrait.png/revision/latest/scale-to-width-down/317?cb=20260824145412'
+      'Akane Rin':'https://static.wikia.nocookie.net/neverness-to-everness/images/4/4f/Akane_Rin_Portrait.png/revision/latest/scale-to-width-down/317?cb=20260824145412',
+      'Nitsa':    'https://static.wikia.nocookie.net/neverness-to-everness/images/b/b2/Nitsa_Portrait.png/revision/latest/scale-to-width-down/422?cb=20261217225916'
     };
     function esc(s) { return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;"); }
     function setSave(msg, err) { const el = document.getElementById('saveState'); if (!el) return; el.textContent = msg; el.style.color = err ? 'var(--error)' : 'var(--muted)'; }
