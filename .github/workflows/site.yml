@@ -2,7 +2,9 @@ name: Generate and publish website
 
 on:
   push:
-    branches: [dev]
+    # Only the release branch publishes. Mochi pushes to dev, so her work can
+    # never redeploy the live site by accident.
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,6 +12,9 @@ permissions:
 
 jobs:
   build:
+    # workflow_dispatch has no branch filter: without this guard a manual run
+    # selected on dev would publish dev content. Refuse anything but main.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,11 +23,11 @@ jobs:
         with:
           node-version: 20
 
-      # Keep docs/ on dev as the generated template/preview.
+      # Keep docs/ on main as the generated template/preview.
       - name: Generate docs/ from the current app
         run: node scripts/build-site.mjs
 
-      - name: Commit generated docs on dev
+      - name: Commit generated docs on main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

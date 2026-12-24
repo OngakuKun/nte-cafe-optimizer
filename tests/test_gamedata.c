@@ -11,8 +11,8 @@ int main(void) {
 
   assert(INGREDIENT_COUNT == 25);
   assert(DISH_COUNT == 18);
-  assert(CHARACTER_COUNT == 16);
-  assert(strcmp(gamedata_game_version(), "1.5") == 0);
+  assert(CHARACTER_COUNT == 17);
+  assert(strcmp(gamedata_game_version(), "1.6") == 0);
   assert(strlen(gamedata_content_hash()) == 64);
 
   assert(strcmp(DISHES[0].name, "Coconut Latte") == 0);
@@ -22,6 +22,11 @@ int main(void) {
                 "Coffee Beans") == 0);
   assert(strcmp(CHARACTERS[0].name, "Nanally") == 0);
   assert(CHARACTERS[0].skill_count == 2);
+  assert(strcmp(CHARACTERS[CHARACTER_COUNT - 1].id, "nitsa") == 0);
+  assert(strcmp(CHARACTERS[CHARACTER_COUNT - 1].name, "Nitsa") == 0);
+  assert(CHARACTERS[CHARACTER_COUNT - 1].skill_count == 3);
+  assert(CHARACTERS[CHARACTER_COUNT - 1].skills[2].level == 5);
+  assert(CHARACTERS[CHARACTER_COUNT - 1].skills[2].value == 27.0);
 
   assert(gamedata_character_min_level() == 0);
   assert(gamedata_character_max_level() == 5);

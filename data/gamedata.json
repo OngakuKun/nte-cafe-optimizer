@@ -1,8 +1,8 @@
 {
   "format": "nte-cafe-gamedata",
   "schemaVersion": 1,
-  "gameVersion": "1.5",
-  "contentHash": "d52d89738ff56a268b27668187586fc5188fd90effdb709175e7ccc1269d222b",
+  "gameVersion": "1.6",
+  "contentHash": "3860a37cb06dbb5f1a4a90af342620baa73b2fa1f110902900be5fa26a618068",
   "ingredients": [
     {
       "id": "coffee_beans",
@@ -759,6 +759,34 @@
       "id": "akane_rin",
       "name": "Akane Rin",
       "canonicalName": "Akane Rin",
+      "skills": [
+        {
+          "level": 1,
+          "value": 18.0,
+          "requirement": 0,
+          "type": "traffic_flat",
+          "tag": "none"
+        },
+        {
+          "level": 3,
+          "value": 18.0,
+          "requirement": 0,
+          "type": "traffic_flat",
+          "tag": "none"
+        },
+        {
+          "level": 5,
+          "value": 27.0,
+          "requirement": 0,
+          "type": "traffic_flat",
+          "tag": "none"
+        }
+      ]
+    },
+    {
+      "id": "nitsa",
+      "name": "Nitsa",
+      "canonicalName": "Nitsa",
       "skills": [
         {
           "level": 1,
