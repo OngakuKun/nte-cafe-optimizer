@@ -35,11 +35,38 @@
     };
   }
 
+  /* Reconcile a saved state with the current dataset: characters and dishes
+   * can be appended in later game versions, while localStorage still holds
+   * the old, shorter arrays. Missing entries fall back to "not owned". */
+  function normalizeState(saved) {
+    const fallback = defaultState(false);
+    const src = saved && typeof saved === 'object' ? saved : {};
+    return {
+      dish: data.dishes.map((_, i) => {
+        const e = Array.isArray(src.dish) ? src.dish[i] : null;
+        return e && typeof e === 'object'
+          ? { owned: !!e.owned, level: clamp(e.level, 1, 2) }
+          : fallback.dish[i];
+      }),
+      character: data.characters.map((_, i) => {
+        const e = Array.isArray(src.character) ? src.character[i] : null;
+        return e && typeof e === 'object'
+          ? { owned: !!e.owned, level: clamp(e.level, 0, 5) }
+          : fallback.character[i];
+      }),
+      cafes: clamp(src.cafes, 1, MAX_CAFES),
+      popularity: Array.from({ length: MAX_CAFES }, (_, i) =>
+        clamp(Array.isArray(src.popularity) ? src.popularity[i] : 0, 0, TIERS[i].length)),
+      trend: 'None', // trend is session-only
+      decor: !!src.decor
+    };
+  }
+
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
-      if (saved && Array.isArray(saved.dish) && Array.isArray(saved.character))
-        return { ...saved, trend: 'None' }; // trend is session-only
+      if (saved && typeof saved === 'object')
+        return normalizeState(saved);
     } catch (_) { /* ignore broken local state */ }
     return defaultState(false);
   }
@@ -431,6 +458,8 @@
     const parsed = JSON.parse(text);
     if (!parsed || parsed.format !== 'nte-cafe-gamedata') return { ok: false, error: 'invalid game data' };
     data = parsed;
+    state = normalizeState(state);
+    persist();
     return { ok: true, gameVersion: parsed.gameVersion, contentHash: parsed.contentHash };
   });
   bind('exportConfig', () => toConfig());
@@ -445,7 +474,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
       if (!saved) return { ok: false, error: 'read failed' };
-      state = saved;
+      state = normalizeState(saved);
       return { ok: true, warning: '' };
     } catch (_) { return { ok: false, error: 'read failed' }; }
   });
